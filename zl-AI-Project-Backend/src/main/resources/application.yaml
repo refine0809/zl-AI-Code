@@ -1,15 +1,21 @@
 spring:
   application:
     name: zl-AI-Project
+  profiles:
+    # 默认激活开发环境，部署时用 --spring.profiles.active=prod 等方式覆盖
+    active: dev
+
 server:
   port: 8123
   servlet:
     context-path: /api
+
 # springdoc-openapi
 springdoc:
   group-configs:
     - group: 'default'
       packages-to-scan: com.zl.AiCode.controller
+
 # knife4j
 knife4j:
   enable: true
