@@ -1,25 +1,53 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, h, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { message } from 'ant-design-vue'
 import type { MenuProps } from 'ant-design-vue'
+import { HomeOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons-vue'
 import logoUrl from '@/assets/logo.png'
-
-interface MenuItem {
-  key: string
-  label: string
-}
+import { useLoginUserStore } from '@/stores/loginUser.ts'
+import { userLogout } from '@/api/userController.ts'
+import checkAccess from '@/access/checkAccess'
 
 const SITE_TITLE = '个人 AI 零代码生成平台'
 
-/**
- * 导航菜单配置，key 即对应路由地址
- */
-const items: MenuItem[] = [
-  { key: '/', label: '首页' },
-  { key: '/about', label: '关于' },
+// 菜单配置项
+const originItems: MenuProps['items'] = [
+  {
+    key: '/',
+    icon: () => h(HomeOutlined),
+    label: '主页',
+    title: '主页',
+  },
+  {
+    key: '/admin/userManage',
+    label: '用户管理',
+    title: '用户管理',
+  },
+  {
+    key: '/about',
+    label: '关于',
+    title: '关于',
+  },
 ]
 
 const router = useRouter()
+const loginUserStore = useLoginUserStore()
+
+// 过滤菜单项：根据路由 meta 的 hideInMenu 和 access 自动控制显隐
+const filterMenus = (menus: MenuProps['items'] = []) => {
+  return menus?.filter((menu) => {
+    const menuKey = menu?.key as string
+    const route = router.resolve(menuKey)
+    if (route.meta?.hideInMenu) {
+      return false
+    }
+    return checkAccess(loginUserStore.loginUser, route.meta?.access as string)
+  })
+}
+
+// 展示在菜单的路由数组
+const menuItems = computed<MenuProps['items']>(() => filterMenus(originItems))
 
 // 当前选中菜单，初始值取当前路由，保证刷新页面时高亮正确
 const selectedKeys = ref<string[]>([router.currentRoute.value.path])
@@ -38,6 +66,20 @@ const handleMenuClick: MenuProps['onClick'] = (e) => {
     router.push(key)
   }
 }
+
+// 用户注销
+const doLogout = async () => {
+  const res = await userLogout()
+  if (res.data.code === 0) {
+    loginUserStore.setLoginUser({
+      userName: '未登录',
+    })
+    message.success('退出登录成功')
+    await router.push('/user/login')
+  } else {
+    message.error('退出登录失败，' + res.data.message)
+  }
+}
 </script>
 
 <template>
@@ -51,12 +93,39 @@ const handleMenuClick: MenuProps['onClick'] = (e) => {
       class="header-menu"
       v-model:selectedKeys="selectedKeys"
       mode="horizontal"
-      :items="items"
+      :items="menuItems"
       @click="handleMenuClick"
     />
 
     <div class="header-right">
-      <a-button type="primary">登录</a-button>
+      <div class="user-login-status">
+        <div v-if="loginUserStore.loginUser.id">
+          <a-dropdown>
+            <a-space>
+              <a-avatar :src="loginUserStore.loginUser.userAvatar || undefined">
+                {{ loginUserStore.loginUser.userName?.charAt(0) ?? '无' }}
+              </a-avatar>
+              {{ loginUserStore.loginUser.userName ?? '无名' }}
+            </a-space>
+            <template #overlay>
+              <a-menu>
+                <a-menu-item @click="router.push('/user/profile')">
+                  <UserOutlined />
+                  个人中心
+                </a-menu-item>
+                <a-menu-divider />
+                <a-menu-item @click="doLogout">
+                  <LogoutOutlined />
+                  退出登录
+                </a-menu-item>
+              </a-menu>
+            </template>
+          </a-dropdown>
+        </div>
+        <div v-else>
+          <a-button type="primary" href="/user/login">登录</a-button>
+        </div>
+      </div>
     </div>
 
     <a-dropdown class="header-mobile-menu" trigger="click" placement="bottomRight">
@@ -64,7 +133,7 @@ const handleMenuClick: MenuProps['onClick'] = (e) => {
       <template #overlay>
         <a-menu
           v-model:selectedKeys="selectedKeys"
-          :items="items"
+          :items="menuItems"
           @click="handleMenuClick"
         />
       </template>
@@ -112,6 +181,12 @@ const handleMenuClick: MenuProps['onClick'] = (e) => {
 .header-right {
   flex-shrink: 0;
   margin-left: auto;
+}
+
+.user-login-status {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
 }
 
 .header-mobile-menu {

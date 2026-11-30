@@ -1,12 +1,5 @@
 # 生产环境
-spring:
-  datasource:
-    driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/zl_ai_code?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
-    username: ${MYSQL_USERNAME:root}
-    password: ${MYSQL_PASSWORD:123456}
-
-# 生产环境不对外暴露接口文档
+# 数据库等敏感配置由部署环境注入（环境变量或外部配置文件），不写入仓库
 springdoc:
   api-docs:
     enabled: false
