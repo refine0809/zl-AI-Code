@@ -9,3 +9,4 @@ spring:
 logging:
   level:
     com.zl.AiCode: debug
+    

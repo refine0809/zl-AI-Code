@@ -19,7 +19,7 @@ public class MyBatisCodeGenerator {
     private static final String[] TABLE_NAMES = {"user"};
 
     // 开发环境配置，从 classpath 加载（即 resources 目录下）
-    private static final String CONFIG_PATH = "application-dev.yaml";
+    private static final String CONFIG_PATH = "application-dev.yml";
 
     private static final Pattern PLACEHOLDER_PATTERN = Pattern.compile("^\\$\\{([^:}]+)(?::([^}]*))?}$");
 

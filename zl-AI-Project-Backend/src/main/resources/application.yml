@@ -4,6 +4,9 @@ spring:
   profiles:
     # 默认激活开发环境，部署时用 --spring.profiles.active=prod 等方式覆盖
     active: dev
+    group:
+      # 激活 dev 时同时加载本地私有配置（API Key 等，不提交到仓库）
+      dev: local
 
 server:
   port: 8123
