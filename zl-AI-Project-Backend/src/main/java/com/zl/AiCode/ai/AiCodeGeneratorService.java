@@ -44,4 +44,31 @@ public interface AiCodeGeneratorService {
     @SystemMessage(fromResource = "prompt/codegen-multi-file-system-prompt.txt")
     Flux<String> generateMultiFileCodeStream(String userMessage);
 
+    /**
+     * 只生成 HTML 骨架（多文件模式第一阶段）
+     *
+     * @param userMessage 用户消息
+     * @return 生成的 HTML 代码流
+     */
+    @SystemMessage(fromResource = "prompt/codegen-html-only-system-prompt.txt")
+    Flux<String> generateHtmlOnlyCodeStream(String userMessage);
+
+    /**
+     * 根据 HTML 生成 CSS（多文件模式第二阶段）
+     *
+     * @param message 包含 HTML 代码的消息
+     * @return 生成的 CSS 代码流
+     */
+    @SystemMessage(fromResource = "prompt/codegen-css-system-prompt.txt")
+    Flux<String> generateCssCodeStream(String message);
+
+    /**
+     * 根据 HTML 生成 JavaScript（多文件模式第三阶段）
+     *
+     * @param message 包含 HTML 代码的消息
+     * @return 生成的 JavaScript 代码流
+     */
+    @SystemMessage(fromResource = "prompt/codegen-js-system-prompt.txt")
+    Flux<String> generateJsCodeStream(String message);
+
 }

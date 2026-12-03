@@ -7,6 +7,9 @@ import UserLoginPage from '@/pages/user/UserLoginPage.vue'
 import UserRegisterPage from '@/pages/user/UserRegisterPage.vue'
 import UserProfilePage from '@/pages/user/UserProfilePage.vue'
 import UserManagePage from '@/pages/admin/UserManagePage.vue'
+import AppManagePage from '@/pages/admin/AppManagePage.vue'
+import AppChatPage from '@/pages/app/AppChatPage.vue'
+import AppEditPage from '@/pages/app/AppEditPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -17,6 +20,27 @@ const router = createRouter({
       component: HomePage,
       meta: {
         access: ACCESS_ENUM.NOT_LOGIN,
+        fullBleed: true,
+      },
+    },
+    {
+      path: '/app/chat/:id',
+      name: '应用生成',
+      component: AppChatPage,
+      meta: {
+        access: ACCESS_ENUM.USER,
+        hideInMenu: true,
+        fullBleed: true,
+        hideFooter: true,
+      },
+    },
+    {
+      path: '/app/edit/:id',
+      name: '应用信息修改',
+      component: AppEditPage,
+      meta: {
+        access: ACCESS_ENUM.USER,
+        hideInMenu: true,
       },
     },
     {
@@ -58,6 +82,14 @@ const router = createRouter({
       path: '/admin/userManage',
       name: '用户管理',
       component: UserManagePage,
+      meta: {
+        access: ACCESS_ENUM.ADMIN,
+      },
+    },
+    {
+      path: '/admin/appManage',
+      name: '应用管理',
+      component: AppManagePage,
       meta: {
         access: ACCESS_ENUM.ADMIN,
       },

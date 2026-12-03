@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
-import dayjs from 'dayjs'
+import ImagePreviewModal from '@/components/ImagePreviewModal.vue'
 import { listUserVoByPage, deleteUser } from '@/api/userController.ts'
+import { confirmDelete } from '@/utils/confirm'
+import { formatDateTime } from '@/utils/format'
 
 interface TableColumn {
   title: string
@@ -62,7 +64,7 @@ const fetchData = async () => {
   })
   if (res.data.data) {
     data.value = res.data.data.records ?? []
-    total.value = res.data.data.totalRow ?? 0
+    total.value = Number(res.data.data.totalRow ?? 0)
   } else {
     message.error('获取数据失败，' + res.data.message)
   }
@@ -80,19 +82,24 @@ const doSearch = () => {
   fetchData()
 }
 
-// 删除数据
-const doDelete = async (id?: number) => {
+// 删除数据（需二次确认）
+const doDelete = (id?: string) => {
   if (!id) {
     return
   }
-  const res = await deleteUser({ id })
-  if (res.data.code === 0) {
-    message.success('删除成功')
-    // 刷新数据
-    fetchData()
-  } else {
-    message.error('删除失败')
-  }
+  confirmDelete({
+    title: '确认删除该用户？',
+    onOk: async () => {
+      const res = await deleteUser({ id })
+      if (res.data.code === 0) {
+        message.success('删除成功')
+        // 刷新数据
+        fetchData()
+      } else {
+        message.error('删除失败')
+      }
+    },
+  })
 }
 
 // 头像大图预览
@@ -169,7 +176,7 @@ const doTableChange = (page: { current?: number; pageSize?: number }) => {
           </div>
         </template>
         <template v-else-if="column.dataIndex === 'createTime'">
-          {{ dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss') }}
+          {{ formatDateTime(record.createTime) }}
         </template>
         <template v-else-if="column.key === 'action'">
           <a-button danger @click="doDelete(record.id)">删除</a-button>
@@ -178,15 +185,7 @@ const doTableChange = (page: { current?: number; pageSize?: number }) => {
     </a-table>
 
     <!-- 头像预览弹层 -->
-    <a-modal
-      v-model:open="previewVisible"
-      title="头像预览"
-      :footer="null"
-      :width="520"
-      centered
-    >
-      <img class="preview-image" :src="previewSrc" alt="头像" />
-    </a-modal>
+    <ImagePreviewModal v-model:open="previewVisible" :src="previewSrc" title="头像预览" alt="头像" />
   </div>
 </template>
 
@@ -198,10 +197,5 @@ const doTableChange = (page: { current?: number; pageSize?: number }) => {
 /* 有头像时鼠标变为手型，提示可点击 */
 .avatar-clickable {
   cursor: pointer;
-}
-
-.preview-image {
-  display: block;
-  width: 100%;
 }
 </style>

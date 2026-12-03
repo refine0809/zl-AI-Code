@@ -25,6 +25,11 @@ const originItems: MenuProps['items'] = [
     title: '用户管理',
   },
   {
+    key: '/admin/appManage',
+    label: '应用管理',
+    title: '应用管理',
+  },
+  {
     key: '/about',
     label: '关于',
     title: '关于',

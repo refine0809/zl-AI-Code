@@ -1,6 +1,15 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import GlobalHeader from '@/components/GlobalHeader.vue'
 import GlobalFooter from '@/components/GlobalFooter.vue'
+
+const route = useRoute()
+
+// 主页、应用生成页需要占满整个内容区域，取消默认内边距
+const isFullBleed = computed(() => Boolean(route.meta.fullBleed))
+// 应用生成页需要占满一屏高度，不展示页脚
+const showFooter = computed(() => !route.meta.hideFooter)
 </script>
 
 <template>
@@ -9,11 +18,11 @@ import GlobalFooter from '@/components/GlobalFooter.vue'
       <GlobalHeader />
     </a-layout-header>
 
-    <a-layout-content class="basic-layout-content">
+    <a-layout-content class="basic-layout-content" :class="{ 'is-full-bleed': isFullBleed }">
       <router-view />
     </a-layout-content>
 
-    <a-layout-footer class="basic-layout-footer">
+    <a-layout-footer v-if="showFooter" class="basic-layout-footer">
       <GlobalFooter />
     </a-layout-footer>
   </a-layout>
@@ -40,6 +49,12 @@ import GlobalFooter from '@/components/GlobalFooter.vue'
 .basic-layout-content {
   flex: 1;
   padding: 24px;
+}
+
+/* 主页、对话页等全宽页面 */
+.basic-layout-content.is-full-bleed {
+  padding: 0;
+  min-height: 0;
 }
 
 .basic-layout-footer {

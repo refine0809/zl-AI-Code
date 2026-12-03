@@ -1,4 +1,3 @@
-// @ts-ignore
 /* eslint-disable */
 import request from '@/request'
 
@@ -114,12 +113,9 @@ export async function userRegister(
   })
 }
 
-/** 更新当前登录用户信息 POST /user/update/my */
-export async function updateMyUser(
-  body: API.UserUpdateRequest,
-  options?: { [key: string]: any }
-) {
-  return request<API.BaseResponseBoolean>('/user/update/my', {
+/** 此处后端没有提供注释 POST /user/update */
+export async function updateUser(body: API.UserUpdateRequest, options?: { [key: string]: any }) {
+  return request<API.BaseResponseBoolean>('/user/update', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -129,9 +125,9 @@ export async function updateMyUser(
   })
 }
 
-/** 此处后端没有提供注释 POST /user/update */
-export async function updateUser(body: API.UserUpdateRequest, options?: { [key: string]: any }) {
-  return request<API.BaseResponseBoolean>('/user/update', {
+/** 此处后端没有提供注释 POST /user/update/my */
+export async function updateMyUser(body: API.UserUpdateRequest, options?: { [key: string]: any }) {
+  return request<API.BaseResponseBoolean>('/user/update/my', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
